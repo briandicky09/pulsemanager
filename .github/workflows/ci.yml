@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+      - name: Verify local HTML asset references
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          broken = []
+          for name in sorted(os.listdir('.')):
+              if not name.endswith('.html'):
+                  continue
+              html = open(name, encoding='utf-8').read()
+              for ref in re.findall(r'(?:src|href)=["\']([^"\'#?]+)["\']', html, re.I):
+                  ref = ref.strip()
+                  if not ref or ref.startswith(('http://', 'https://', 'data:', 'mailto:', 'tel:', 'javascript:', '//')):
+                      continue
+                  if not os.path.exists(ref):
+                      broken.append((name, ref))
+          if broken:
+              for item in broken:
+                  print(f'Broken reference: {item[0]} -> {item[1]}')
+              sys.exit(1)
+          print('All local HTML references exist.')
+          PY
