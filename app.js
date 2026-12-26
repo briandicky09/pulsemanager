@@ -236,11 +236,11 @@ function renderStockHistory() {
       </div>
       <div class="flex-1 min-w-0">
         <p class="font-headline font-bold text-sm text-on-surface truncate">${sanitizeText(h.product)}</p>
-        <p class="font-label text-xs text-on-surface-variant">${h.type} • ${h.time}</p>
+        <p class="font-label text-xs text-on-surface-variant">${sanitizeText(h.type)} • ${sanitizeText(h.time)}</p>
       </div>
       <div class="text-right shrink-0">
-        <p class="font-headline font-bold text-sm ${s.color}">${s.sign}${h.qty} ${h.unit}</p>
-        <p class="font-label text-[10px] text-on-surface-variant">Sisa: ${h.resultingStock} ${h.unit}</p>
+        <p class="font-headline font-bold text-sm ${s.color}">${s.sign}${sanitizeText(h.qty)} ${sanitizeText(h.unit)}</p>
+        <p class="font-label text-[10px] text-on-surface-variant">Sisa: ${sanitizeText(h.resultingStock)} ${sanitizeText(h.unit)}</p>
       </div>
     </div>`;
   }).join('');
